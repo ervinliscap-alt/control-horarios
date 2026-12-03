@@ -7,7 +7,8 @@ type Params = Record<string,string|string[]|undefined>;
 export default async function Page({searchParams}:{searchParams:Promise<Params>}){
  const s=await createClient(),{data:{user}}=await s.auth.getUser();
  if(!user)redirect('/login');
- const {data:p}=await s.from('profiles').select('full_name,role').eq('id',user.id).single();
+ const {data:p}=await s.from('profiles').select('full_name,role,active,app_access').eq('id',user.id).single();
+ if(!p?.active||!p.app_access||!['ADMIN','RRHH'].includes(p.role))redirect('/dashboard');
  const params=await searchParams;
  const get=(k:string)=>typeof params[k]==='string'?(params[k] as string).trim().slice(0,150):'';
  const code=get('code'),name=get('name');
